@@ -1,3 +1,4 @@
+from datetime import date
 from decimal import Decimal,InvalidOperation
 from django.db.models import Q
 from .models import Trip
@@ -35,13 +36,49 @@ def search_and_filters(url_params,start_trips=None):
 
     min_seats_from_url = url_params.get("min_seats")
     clean_min_seats_text = (min_seats_from_url or "").strip()
-    if clean_min_seats_text > 0:
+    if clean_min_seats_text:
         try:
             min_seats_number = int(clean_min_seats_text)
-            trips = trips.filter(available_seats__gte=min_seats_number)
+            if min_seats_number > 0:
+                trips = trips.filter(available_seats__gte=min_seats_number)
         except ValueError:
             pass
+
+    date_from_url = url_params.get("date_from")
+    clean_date_from_text = (date_from_url or "").strip()
+    if clean_date_from_text:
+        try:
+            date_from_value = date.fromisoformat(clean_date_from_text)
+            trips = trips.filter(departure_date__gte=date_from_value)
+        except ValueError:
+            pass
+
+    date_to_url = url_params.get("date_to")
+    clean_date_to_text = (date_to_url or "").strip()
+    if clean_date_to_text:
+        try:
+            date_to_value = date.fromisoformat(clean_date_to_text)
+            trips = trips.filter(departure_date__lte=date_to_value)
+        except ValueError:
+            pass
+
     return trips
+
+ALLOWED_SORTS = {
+    "price_asc": "seat_price",
+    "price_desc": "-seat_price",
+    "date_asc": "departure_date",
+    "date_desc": "-departure_date",
+}
+
+def sort_trips(url_params,trips):
+    sort_key_from_url = url_params.get("sort")
+    clean_sort_key = (sort_key_from_url or "").strip()
+    order_field = ALLOWED_SORTS.get(clean_sort_key)
+    if order_field:
+        return trips.order_by(order_field,"id")
+    return trips.order_by("departure_date","id")
+
 
     
 
