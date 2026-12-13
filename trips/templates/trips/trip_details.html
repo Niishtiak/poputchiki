@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ trip.departure_city }} -> {{ trip.arrival_city}} </title>
+</head>
+<body>
+    <p><a href="{% url 'trips:trip_list' %}">Ко всем поездкам</a> </p>
+    <h1> {{trip.departure_city }} -> {{ trip.arrival_city }} </h1>
+    <p><strong>Дата и время выезда: </strong>{{ trip.departure_date}}</p>
+    <p><strong>Количество свободных мест: </strong>{{ trip.available_seats}} </p>
+</body>
+</html>

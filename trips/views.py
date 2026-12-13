@@ -5,7 +5,7 @@ from .forms import TripForm
 from .models import Trip
 
 def trip_list(request):
-    trips = Trip.objects.select_related("driver").order_by("departure_at")
+    trips = Trip.objects.select_related("driver").order_by("departure_date")
     return render(request, "trips/trip_list.html", {"trips": trips})
 
 def trip_detail(request, pk):

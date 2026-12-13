@@ -15,9 +15,9 @@
             {% for trip in trips %}
                 <li>
                     <a href="{% url 'trips:trip_detail' trip.pk %}">
-                        {{ trip.origin }} -> {{ trip.destination }}
+                        {{ trip.departure_city }} -> {{ trip.arrival_city }}
                     </a>
-                    - {{ trip.departure_at}}, мест: {{ trip.seats }}, водитель: {{ trip.driver }}
+                    - {{ trip.departure_date}}, мест: {{ trip.available_seats }}, водитель: {{ trip.driver }}
                 </li>
             {% endfor %}
         </ul>
