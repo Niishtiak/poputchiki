@@ -91,8 +91,8 @@
             <div class="row">
                 <input type="text" name="max_price" value="{{ current_filters.max_price }}" placeholder="Макс. цена">
                 <input type="number" name="min_seats" value="{{ current_filters.min_seats }}" min="1" placeholder="Мин. мест">
-                <input type="date" name="date_from" value="{{ current_filters.date_from }}">
-                <input type="date" name="date_to" value="{{ current_filters.date_to }}">
+                <input type="datetime-local" name="date_from" value="{{ current_filters.date_from }}">
+                <input type="datetime-local" name="date_to" value="{{ current_filters.date_to }}">
             </div>
 
             <div class="row">
@@ -114,9 +114,11 @@
         {% for trip in trips %}
             <div class="trip-card">
                 <h2 class="trip-title">{{ trip.departure_city }} — {{ trip.arrival_city }}</h2>
-                <p><strong>Дата отправления:</strong> {{ trip.departure_date }}</p>
+                <p><strong>Дата отправления:</strong> {{ trip.departure_date|date:"d.m.Y H:i" }}</p>
                 <p><strong>Цена за место:</strong> {{ trip.seat_price }}</p>
                 <p><strong>Свободных мест:</strong> {{ trip.available_seats }}</p>
+                <p><strong>Водитель:</strong> {{ trip.driver }}</p>
+                <p><strong>Контакт:</strong> {{ trip.contact }}</p>
                 {% if trip.comment %}
                     <p class="comment"><strong>Комментарий:</strong> {{ trip.comment }}</p>
                 {% endif %}

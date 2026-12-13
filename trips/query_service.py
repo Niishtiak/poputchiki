@@ -5,7 +5,9 @@ from django.db.models import Q
 from .models import Trip
 
 def search_and_filters(url_params,start_trips=None):
-    trips = start_trips if start_trips is not None else Trip.objects.all()
+    trips = (start_trips if start_trips is not None 
+             else Trip.objects.select_related("driver").all()
+            )
     search_text_from_url = url_params.get("q")
     clean_search_text = (search_text_from_url or "").strip()
     if clean_search_text:
