@@ -14,6 +14,20 @@ class TripForm(forms.ModelForm):
                   "comment",
         ]
 
+        widgets = {
+            "departure_date": forms.DateTimeInput(
+                attrs={"type": "datetime-local"},
+                format="%Y-%m-%dT%H:%M",
+            )
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["departure_date"].input_formats = [
+            "%Y-%m-%dT%H:%M",
+            "%Y-%m-%dT%H:%M:%S",
+        ]
+
     def clean_departure_date(self):
         departure_date = self.cleaned_data["departure_date"]
         if departure_date <= timezone.now():
