@@ -1,4 +1,5 @@
-from datetime import date
+from datetime import datetime
+from django.utils import timezone
 from decimal import Decimal,InvalidOperation
 from django.db.models import Q
 from .models import Trip
@@ -48,7 +49,9 @@ def search_and_filters(url_params,start_trips=None):
     clean_date_from_text = (date_from_url or "").strip()
     if clean_date_from_text:
         try:
-            date_from_value = date.fromisoformat(clean_date_from_text)
+            date_from_value = datetime.fromisoformat(clean_date_from_text)
+            if timezone.is_naive(date_from_value):
+                date_from_value = timezone.make_aware(date_from_value, timezone.get_current_timezone())
             trips = trips.filter(departure_date__gte=date_from_value)
         except ValueError:
             pass
@@ -57,7 +60,9 @@ def search_and_filters(url_params,start_trips=None):
     clean_date_to_text = (date_to_url or "").strip()
     if clean_date_to_text:
         try:
-            date_to_value = date.fromisoformat(clean_date_to_text)
+            date_to_value = datetime.fromisoformat(clean_date_to_text)
+            if timezone.is_naive(date_to_value):
+                date_to_value = timezone.make_aware(date_to_value, timezone.get_current_timezone())
             trips = trips.filter(departure_date__lte=date_to_value)
         except ValueError:
             pass

@@ -6,7 +6,7 @@ from .query_service import search_and_filters, sort_trips
 def trip_list(request):
     filtered_trips = search_and_filters(request.GET)
     sorted_trips = sort_trips(request.GET, filtered_trips)
-    paginator = Paginator(sorted_trips, 10)
+    paginator = Paginator(sorted_trips, 5)
     page_number_from_url = request.GET.get("page")
     page_obj = paginator.get_page(page_number_from_url)
     query_params = request.GET.copy()
