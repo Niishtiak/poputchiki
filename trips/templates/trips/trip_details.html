@@ -9,6 +9,19 @@
     <p><a href="{% url 'trips:trip_list' %}">Ко всем поездкам</a> </p>
     <h1> {{trip.departure_city }} -> {{ trip.arrival_city }} </h1>
     <p><strong>Дата и время выезда: </strong>{{ trip.departure_date}}</p>
-    <p><strong>Количество свободных мест: </strong>{{ trip.available_seats}} </p>
+    <p><strong>Дата создания: </strong>{{ trip.created_at }}</p>
+    <p><strong>Водитель: </strong>{{ trip.driver }}</p>
+    {% if trip.comment %}
+        <p><strong>Комментарий водителя: </strong>{{ trip.comment }}</p>
+    {% endif %}
+    <p><strong>Контакт: </strong>{{ trip.contact }}</p>
+    <p><strong>Количество свободных мест: </strong>{{ trip.available_seats }}</p>
+    <p><strong>Цена за место: </strong>{{ trip.seat_price }}</p>
+    {% if user.is_authenticated and user == trip.driver %}
+        <p>
+            <a href="{% url 'trips:trip_update' trip.pk %}">Редактировать</a> |
+            <a href="{% url 'trips:trip_delete' trip.pk %}"> Удалить</a>
+        </p>
+    {% endif %}
 </body>
 </html>
