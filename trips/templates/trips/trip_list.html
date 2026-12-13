@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Поездки</title>
+</head>
+<body>
+    <h1>Список поездок</h1>
+    {% if user.is_authenticated %}
+        <p><a href="{% url 'trips:trip_create' %}">Создать поездку</a> </p>
+    {% endif %}
+    {% if trips %}
+        <ul>
+            {% for trip in trips %}
+                <li>
+                    <a href="{% url 'trips:trip_detail' trip.pk %}">
+                        {{ trip.origin }} -> {{ trip.destination }}
+                    </a>
+                    - {{ trip.departure_at}}, мест: {{ trip.seats }}, водитель: {{ trip.driver }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Пока нет доступных поездок.</p>
+    {% endif %}
+</body>
+</html>
