@@ -41,7 +41,7 @@ class Trip(models.Model):
 
     class Meta:
         verbose_name = 'Поездка'
-        verbose_name_plural = "Поездки"
+        verbose_name_plural = "Поездку"
 
 
     
