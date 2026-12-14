@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Список поездок</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f5f7;
+            margin: 0;
+            padding: 20px;
+        }
+        .page {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+        .box, .trip-card {
+            background: #ffffff;
+            border: 1px solid #dddddd;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        input, select, button, .btn-reset {
+            padding: 8px 10px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        button {
+            background: #2563eb;
+            color: #ffffff;
+            border-color: #2563eb;
+            cursor: pointer;
+        }
+        .btn-reset {
+            background: #ffffff;
+            color: #333333;
+            text-decoration: none;
+        }
+        .trip-title {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+        }
+        .trip-card p {
+            margin: 4px 0;
+        }
+        .comment {
+            color: #555555;
+        }
+        .empty-msg {
+            background: #e8f1ff;
+            border: 1px solid #b6d4fe;
+            padding: 12px 16px;
+            border-radius: 8px;
+        }
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 20px;
+        }
+        .pagination a {
+            padding: 6px 12px;
+            border: 1px solid #cccccc;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #2563eb;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <h1>Поиск и подбор поездок</h1>
+
+    <div class="box">
+        <form method="get" action="">
+            <div class="row">
+                <input type="text" name="q" value="{{ current_filters.q }}" placeholder="Поиск по городам или комментарию">
+                <input type="text" name="departure_city" value="{{ current_filters.departure_city }}" placeholder="Город отправления">
+                <input type="text" name="arrival_city" value="{{ current_filters.arrival_city }}" placeholder="Город прибытия">
+            </div>
+
+            <div class="row">
+                <input type="text" name="max_price" value="{{ current_filters.max_price }}" placeholder="Макс. цена">
+                <input type="number" name="min_seats" value="{{ current_filters.min_seats }}" min="1" placeholder="Мин. мест">
+                <input type="datetime-local" name="date_from" value="{{ current_filters.date_from }}">
+                <input type="datetime-local" name="date_to" value="{{ current_filters.date_to }}">
+            </div>
+
+            <div class="row">
+                <select name="sort">
+                    <option value="" {% if not current_filters.sort %}selected{% endif %}>По умолчанию (дата, id)</option>
+                    <option value="price_asc" {% if current_filters.sort == "price_asc" %}selected{% endif %}>Цена: по возрастанию</option>
+                    <option value="price_desc" {% if current_filters.sort == "price_desc" %}selected{% endif %}>Цена: по убыванию</option>
+                    <option value="date_asc" {% if current_filters.sort == "date_asc" %}selected{% endif %}>Дата: сначала ранние</option>
+                    <option value="date_desc" {% if current_filters.sort == "date_desc" %}selected{% endif %}>Дата: сначала поздние</option>
+                </select>
+
+                <button type="submit">Найти</button>
+                <a href="{{ request.path }}" class="btn-reset">Сбросить</a>
+            </div>
+        </form>
+    </div>
+
+    {% if trips %}
+        {% for trip in trips %}
+            <div class="trip-card">
+                <h2 class="trip-title">{{ trip.departure_city }} — {{ trip.arrival_city }}</h2>
+                <p><strong>Дата отправления:</strong> {{ trip.departure_date|date:"d.m.Y H:i" }}</p>
+                <p><strong>Цена за место:</strong> {{ trip.seat_price }}</p>
+                <p><strong>Свободных мест:</strong> {{ trip.available_seats }}</p>
+                <p><strong>Водитель:</strong> {{ trip.driver }}</p>
+                <p><strong>Контакт:</strong> {{ trip.contact }}</p>
+                {% if trip.comment %}
+                    <p class="comment"><strong>Комментарий:</strong> {{ trip.comment }}</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-msg">По вашему запросу поездки не найдены.</div>
+    {% endif %}
+
+    {% if page_obj.paginator.num_pages > 1 %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}{% if pagination_query %}&{{ pagination_query }}{% endif %}">Назад</a>
+            {% endif %}
+
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}{% if pagination_query %}&{{ pagination_query }}{% endif %}">Вперёд</a>
+            {% endif %}
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>
