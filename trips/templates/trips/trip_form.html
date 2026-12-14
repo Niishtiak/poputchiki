@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if is_edit %}Редактировать роездку{% else %}Создать поездку{% endif %}</title>
+</head>
+<body>
+    <h1>{% if is_edit %}Редактировать поездку{% else %}Создать поездку{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {{ form.as_p }}
+        <button type="submit">{% if is_edit %}Сохранить изменения{% else %}Создать{% endif %}</button>
+    </form>
+    <p>
+        {% if is_edit %}
+            <a href="{% url 'trips:trip_detail' trip.pk %}">Отмена</a>
+        {% else %}
+            <a href="{% url 'trips:trip_list' }">Отмена</a>
+        {% endif %}
+    </p>
+</body>
+</html>
