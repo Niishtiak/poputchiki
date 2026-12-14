@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удалить поездку</title>
+</head>
+<body>
+    <h1>Удалить поездку?</h1>
+    <p>Вы действительно хотите удалить поездку <strong>{{trip.departure_city}} -> {{trip.arrival_city}}</strong> ({{ trip.departure_date }})? </p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit">Да, удалить</button>
+    </form>
+    <p><a href="{% url 'trips:trip_detail' trip.pk %}">Отмена</a></p>
+</body>
+</html>
