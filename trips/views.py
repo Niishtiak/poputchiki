@@ -1,3 +1,4 @@
+from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
@@ -5,8 +6,10 @@ from .forms import TripForm
 from .models import Trip
 
 def trip_list(request):
-    trips = Trip.objects.select_related("driver").order_by("departure_date")
-    return render(request, "trips/trip_list.html", {"trips": trips})
+    queryset = Trip.objects.select_related("driver").order_by("departure_date")
+    paginator = Paginator(queryset, 5)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    return render(request,"trips/trip_list.html",{"trips": page_obj.object_list,"page_obj": page_obj,},)
 
 def trip_detail(request, pk):
     trip = get_object_or_404(Trip.objects.select_related("driver"), pk=pk)
