@@ -14,6 +14,29 @@
             max-width: 850px;
             margin: 0 auto;
         }
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .header-row h1 {
+            margin: 0;
+        }
+        .btn-add {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            background: #16a34a;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+        }
+        .btn-add:hover {
+            background: #15803d;
+        }        
         .box, .trip-card {
             background: #ffffff;
             border: 1px solid #dddddd;
@@ -78,8 +101,12 @@
 </head>
 <body>
 <div class="page">
-    <h1>Поиск и подбор поездок</h1>
-
+    <div class="header-row">
+        <h1>Поиск и подбор поездок</h1>
+        {% if user.is_authenticated %}
+            <a href="{% url 'trips:trip_create' %}" class="btn-add">+ Добавить поездку</a>
+        {% endif %}
+    </div>
     <div class="box">
         <form method="get" action="">
             <div class="row">
@@ -113,7 +140,11 @@
     {% if trips %}
         {% for trip in trips %}
             <div class="trip-card">
-                <h2 class="trip-title">{{ trip.departure_city }} — {{ trip.arrival_city }}</h2>
+                <h2 class="trip-title">
+                    <a href="{% url 'trips:trip_detail' trip.pk %}">
+                        {{ trip.departure_city }} — {{ trip.arrival_city }}
+                    </a>
+                </h2>
                 <p><strong>Дата отправления:</strong> {{ trip.departure_date|date:"d.m.Y H:i" }}</p>
                 <p><strong>Цена за место:</strong> {{ trip.seat_price }}</p>
                 <p><strong>Свободных мест:</strong> {{ trip.available_seats }}</p>
