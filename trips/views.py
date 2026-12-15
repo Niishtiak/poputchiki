@@ -2,10 +2,8 @@ from django.core.paginator import Paginator
 from django.shortcuts import render, get_object_or_404, redirect
 from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
-from django.core.paginator import Paginator
 from .forms import TripForm
 from .models import Trip
-from .query_service import search_and_filters, sort_trips
 
 @login_required
 def trip_list(request):
@@ -14,29 +12,10 @@ def trip_list(request):
     page_obj = paginator.get_page(request.GET.get("page"))
     return render(request,"trips/trip_list.html",{"trips": page_obj.object_list,"page_obj": page_obj,},)
 
-    context = {
-        "page_obj": page_obj,
-        "trips": page_obj.object_list,
-        "pagination_query": query_params.urlencode(),
-        "current_filters": {
-            "q": (request.GET.get("q") or "").strip(),
-            "departure_city": (request.GET.get("departure_city") or "").strip(),
-            "arrival_city": (request.GET.get("arrival_city") or "").strip(),
-            "max_price": (request.GET.get("max_price") or "").strip(),
-            "min_seats": (request.GET.get("min_seats") or "").strip(),
-            "date_from": (request.GET.get("date_from") or "").strip(),
-            "date_to": (request.GET.get("date_to") or "").strip(),
-            "sort": (request.GET.get("sort") or "").strip(),
-        },
-    }
-
-    return render(request, "trips/trip_list.html", context)
-
 @login_required
 def trip_detail(request, pk):
     trip = get_object_or_404(Trip.objects.select_related("driver"), pk=pk)
     return render(request, "trips/trip_detail.html", {"trip": trip})
-
 
 @login_required
 def trip_create(request):
@@ -50,7 +29,6 @@ def trip_create(request):
     else:
         form = TripForm()
     return render(request, "trips/trip_form.html", {"form": form, "is_edit": False})
-
 
 @login_required
 def trip_update(request, pk):
@@ -66,7 +44,6 @@ def trip_update(request, pk):
         form = TripForm(instance=trip)
     return render(request, "trips/trip_form.html", {"form": form, "trip": trip, "is_edit": True})
 
-
 @login_required
 def trip_delete(request, pk):
     trip = get_object_or_404(Trip, pk=pk)
@@ -75,4 +52,4 @@ def trip_delete(request, pk):
     if request.method == "POST":
         trip.delete()
         return redirect("trips:trip_list")
-    return render(request, "trips/trip_confirm_delete.html", {"trip": trip})
+    return render(request, "trips/trip_confirm_delete.html", {"trip":trip})
