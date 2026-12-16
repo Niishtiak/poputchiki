@@ -4,12 +4,37 @@ from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 from .forms import TripForm
 from .models import Trip
+from .query_service import search_and_filters, sort_trips
 
 def trip_list(request):
-    queryset = Trip.objects.select_related("driver").order_by("departure_date")
+    queryset = Trip.objects.select_related("driver").all()
+    queryset = search_and_filters(request.GET, queryset)
+    queryset = sort_trips(request.GET, queryset)
     paginator = Paginator(queryset, 5)
     page_obj = paginator.get_page(request.GET.get("page"))
-    return render(request,"trips/trip_list.html",{"trips": page_obj.object_list,"page_obj": page_obj,},)
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+    pagination_query = query_params.urlencode()
+
+    current_filters = {
+        "q": request.GET.get("q", ""),
+        "departure_city": request.GET.get("departure_city", ""),
+        "arrival_city": request.GET.get("arrival_city", ""),
+        "max_price": request.GET.get("max_price", ""),
+        "min_seats": request.GET.get("min_seats", ""),
+        "date_from": request.GET.get("date_from", ""),
+        "date_to": request.GET.get("date_to", ""),
+        "sort": request.GET.get("sort", ""),
+    }
+
+    return render(request,"trips/trip_list.html",
+                  {"trips": page_obj.object_list,
+                   "page_obj": page_obj,
+                   "current_filters": current_filters,
+                   "pagination_query": pagination_query,
+                   },
+                   )
 
 def trip_detail(request, pk):
     trip = get_object_or_404(Trip.objects.select_related("driver"), pk=pk)
