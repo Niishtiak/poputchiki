@@ -24,6 +24,27 @@
         .header-row h1 {
             margin: 0;
         }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-switch {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 6px;
+            background: #ffffff;
+            color: #333333;
+            border: 1px solid #cccccc;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-switch:hover {
+            background: #f3f4f6;
+        }
+
         .btn-add {
             display: inline-block;
             padding: 8px 14px;
@@ -50,6 +71,21 @@
             gap: 10px;
             margin-bottom: 12px;
         }
+
+        .field-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .field-group label {
+            font-size: 14px;
+            color: #333333;
+            white-space: nowrap;
+        }
+        input[type="datetime-local"] {
+            max-width: 190px;
+        }
+
         input, select, button, .btn-reset {
             padding: 8px 10px;
             border: 1px solid #cccccc;
@@ -103,9 +139,17 @@
 <div class="page">
     <div class="header-row">
         <h1>Поиск и подбор поездок</h1>
-        {% if user.is_authenticated %}
-            <a href="{% url 'trips:trip_create' %}" class="btn-add">+ Добавить поездку</a>
-        {% endif %}
+        <div class="header-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'trips:trip_create' %}" class="btn-add">+ Добавить поездку</a>
+                <form method="post" action="{% url 'logout' %}?next={% url 'login' %}" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-switch">Выйти с аккаунта</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn-switch">Выйти с аккаунта</a>
+            {% endif %}
+        </div>
     </div>
     <div class="box">
         <form method="get" action="">
@@ -118,8 +162,15 @@
             <div class="row">
                 <input type="text" name="max_price" value="{{ current_filters.max_price }}" placeholder="Макс. цена">
                 <input type="number" name="min_seats" value="{{ current_filters.min_seats }}" min="1" placeholder="Мин. мест">
-                <input type="datetime-local" name="date_from" value="{{ current_filters.date_from }}">
-                <input type="datetime-local" name="date_to" value="{{ current_filters.date_to }}">
+                <div class="field-group">
+                    <label for="id_date_from">С</label>
+                    <input id="id_date_from" type="datetime-local" name="date_from" value="{{ current_filters.date_from }}">
+                </div>
+
+                <div class="field-group">
+                    <label for="id_date_to">По</label>
+                    <input id="id_date_to" type="datetime-local" name="date_to" value="{{ current_filters.date_to }}">
+                </div>
             </div>
 
             <div class="row">
@@ -147,7 +198,7 @@
                 </h2>
                 <p><strong>Дата отправления:</strong> {{ trip.departure_date|date:"d.m.Y H:i" }}</p>
                 <p><strong>Цена за место:</strong> {{ trip.seat_price }}</p>
-                <p><strong>Свободных мест:</strong> {{ trip.available_seats }}</p>
+                <p><strong>Количество мест:</strong> {{ trip.available_seats }}</p>
                 <p><strong>Водитель:</strong> {{ trip.driver }}</p>
                 <p><strong>Контакт:</strong> {{ trip.contact }}</p>
                 {% if trip.comment %}
