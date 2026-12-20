@@ -6,6 +6,7 @@ from .forms import TripForm
 from .models import Trip
 from .query_service import search_and_filters, sort_trips
 
+@login_required
 def trip_list(request):
     queryset = Trip.objects.select_related("driver").all()
     queryset = search_and_filters(request.GET, queryset)
@@ -36,6 +37,7 @@ def trip_list(request):
                    },
                    )
 
+@login_required
 def trip_detail(request, pk):
     trip = get_object_or_404(Trip.objects.select_related("driver"), pk=pk)
     return render(request, "trips/trip_detail.html", {"trip": trip})

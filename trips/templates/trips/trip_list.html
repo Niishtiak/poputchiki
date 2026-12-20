@@ -140,7 +140,11 @@
     {% if trips %}
         {% for trip in trips %}
             <div class="trip-card">
-                <h2 class="trip-title">{{ trip.departure_city }} — {{ trip.arrival_city }}</h2>
+                <h2 class="trip-title">
+                    <a href="{% url 'trips:trip_detail' trip.pk %}">
+                        {{ trip.departure_city }} — {{ trip.arrival_city }}
+                    </a>
+                </h2>
                 <p><strong>Дата отправления:</strong> {{ trip.departure_date|date:"d.m.Y H:i" }}</p>
                 <p><strong>Цена за место:</strong> {{ trip.seat_price }}</p>
                 <p><strong>Свободных мест:</strong> {{ trip.available_seats }}</p>
