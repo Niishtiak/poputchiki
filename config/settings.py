@@ -141,3 +141,15 @@ MAILERS = {
         },
     },
 }
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.smtp.EmailBackend",
+        "OPTIONS": {
+            "host": os.getenv("EMAIL_HOST", "localhost"),
+            "port": int(os.getenv("EMAIL_PORT", "1025")),
+            "use_tls": False,
+            "use_ssl": False,
+        },
+    },
+}
+DEFAULT_FROM_EMAIL = "noreply@poputchiki.local"
