@@ -1,17 +1,19 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Удалить поездку</title>
-</head>
-<body>
-    <h1>Удалить поездку?</h1>
-    <p>Вы действительно хотите удалить поездку <strong>{{trip.departure_city}} -> {{trip.arrival_city}}</strong> ({{ trip.departure_date }})? </p>
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit">Да, удалить</button>
+{% extends "base.html" %}
+{% block title %}Удалить поездку{% endblock %}
+{% block content %}
+<div class="card border border-danger-subtle mb-3" style="max-width: 600px;">
+  <div class="card-body">
+    <h1 class="fs-3 mb-3">Удалить поездку?</h1>
+    <p class="mb-4">
+      Вы действительно хотите удалить поездку
+      <strong>{{ trip.departure_city }} — {{ trip.arrival_city }}</strong>
+      ({{ trip.departure_date|date:"d.m.Y H:i" }})?
+    </p>
+    <form method="post" class="d-flex flex-wrap gap-2">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Да, удалить</button>
+      <a href="{% url 'trips:trip_detail' trip.pk %}" class="btn btn-outline-secondary bg-white text-dark">Отмена</a>
     </form>
-    <p><a href="{% url 'trips:trip_detail' trip.pk %}">Отмена</a></p>
-</body>
-</html>
+  </div>
+</div>
+{% endblock %}

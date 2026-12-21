@@ -1,27 +1,32 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ trip.departure_city }} -> {{ trip.arrival_city}} </title>
-</head>
-<body>
-    <p><a href="{% url 'trips:trip_list' %}">Ко всем поездкам</a> </p>
-    <h1> {{trip.departure_city }} -> {{ trip.arrival_city }} </h1>
-    <p><strong>Дата и время выезда: </strong>{{ trip.departure_date}}</p>
-    <p><strong>Дата создания: </strong>{{ trip.created_at }}</p>
-    <p><strong>Водитель: </strong>{{ trip.driver }}</p>
+{% extends "base.html" %}
+{% block title %}{{ trip.departure_city }} — {{ trip.arrival_city }}{% endblock %}
+{% block content %}
+<div class="mb-3">
+  <a href="{% url 'trips:trip_list' %}" class="btn btn-outline-secondary btn-sm bg-white text-dark">← Ко всем поездкам</a>
+</div>
+
+<div class="card border mb-3">
+  <div class="card-body">
+    <h1 class="fs-2 mb-3">{{ trip.departure_city }} — {{ trip.arrival_city }}</h1>
+
+    <p class="mb-2"><strong>Дата и время выезда:</strong> {{ trip.departure_date|date:"d.m.Y H:i" }}</p>
+    <p class="mb-2"><strong>Дата создания:</strong> {{ trip.created_at|date:"d.m.Y H:i" }}</p>
+    <p class="mb-2"><strong>Водитель:</strong> {{ trip.driver }}</p>
+    <p class="mb-2"><strong>Контакт:</strong> {{ trip.contact }}</p>
+    <p class="mb-2"><strong>Количество свободных мест:</strong> {{ trip.available_seats }}</p>
+    <p class="mb-2"><strong>Цена за место:</strong> {{ trip.seat_price }}</p>
+
     {% if trip.comment %}
-        <p><strong>Комментарий водителя: </strong>{{ trip.comment }}</p>
+      <p class="mb-0 text-secondary"><strong>Комментарий водителя:</strong> {{ trip.comment }}</p>
     {% endif %}
-    <p><strong>Контакт: </strong>{{ trip.contact }}</p>
-    <p><strong>Количество свободных мест: </strong>{{ trip.available_seats }}</p>
-    <p><strong>Цена за место: </strong>{{ trip.seat_price }}</p>
+
     {% if user.is_authenticated and user == trip.driver %}
-        <p>
-            <a href="{% url 'trips:trip_update' trip.pk %}">Редактировать</a> |
-            <a href="{% url 'trips:trip_delete' trip.pk %}"> Удалить</a>
-        </p>
+      <hr class="my-3">
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'trips:trip_update' trip.pk %}" class="btn btn-primary">Редактировать</a>
+        <a href="{% url 'trips:trip_delete' trip.pk %}" class="btn btn-outline-danger">Удалить</a>
+      </div>
     {% endif %}
-</body>
-</html>
+  </div>
+</div>
+{% endblock %}

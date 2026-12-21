@@ -31,9 +31,13 @@ class TripAccessTests(TestCase):
             seat_price=10,
         )
 
-    def test_trip_list_opens_for_guest(self):
+    def test_trip_list_redirects_guest_to_login(self):
         response = self.client.get(reverse("trips:trip_list"))
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            response["Location"],
+            f"{reverse('login')}?next={reverse('trips:trip_list')}",
+    )
 
     def test_other_user_cant_edit_trip(self):
         self.client.force_login(self.other_user)
