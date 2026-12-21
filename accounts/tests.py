@@ -28,7 +28,7 @@ class AccountsAuthTests(TestCase):
             },
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response["Location"], "/")
+        self.assertEqual(response["Location"], "/trips/")
         self.assertIn("_auth_user_id", self.client.session)
 
         created_user = User.objects.get(username="newuser")
